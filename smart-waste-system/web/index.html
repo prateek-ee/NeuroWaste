@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroWaste Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-panel">
+      <div class="eyebrow">NeuroWaste Smart Monitoring</div>
+      <h1>Delhi waste dashboard login</h1>
+      <p class="intro">
+        Sign in to view bin details, fill levels, truck navigation, and alert status.
+      </p>
+
+      <form id="loginForm" class="login-form">
+        <label for="userId">User ID</label>
+        <input id="userId" name="user_id" type="text" placeholder="Enter your user ID" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+        <p id="loginError" class="form-error" hidden></p>
+      </form>
+
+      <div class="demo-note">
+        <strong>Demo users</strong>
+        <p>`admin / admin123`</p>
+        <p>`mcd_operator / mcd2026`</p>
+      </div>
+    </section>
+
+    <section class="login-visual">
+      <div class="visual-card">
+        <span class="chip">Live model linked</span>
+        <h2>Track high-fill bins before overflow happens.</h2>
+        <p>
+          The dashboard highlights critical bins above 85% fill level.       
+          Reflects model-driven updates for plastic and biowaste levels.
+          Shows Delhi routes for the MCD truck.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

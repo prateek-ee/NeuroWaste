@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroWaste Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <nav class="nav-menu">
+        <button class="nav-button active" data-view="bin-detail">Bin Detail</button>
+        <button class="nav-button" data-view="fill-level">Fill Level</button>
+        <button class="nav-button" data-view="navigation">Navigation</button>
+        <button class="nav-button" data-view="alerts">Alerts</button>
+      </nav>
+    </aside>
+
+    <main class="dashboard-main">
+      <section class="topbar">
+        <div class="header-ribbon">
+          <div class="heading-bar-copy">
+            <div class="eyebrow">NeuroWaste Dashboard</div>
+            <h1>Delhi smart waste control</h1>
+            <p>Track active bins, open a bin profile in one click, and keep collection decisions visible in one place.</p>
+          </div>
+          <div class="heading-bar-actions">
+            <div class="dashboard-toolbar">
+              <button id="addBinButton" class="ghost-button" type="button">Add Bin</button>
+              <button id="refreshDashboard" class="ghost-button" type="button">Refresh now</button>
+              <span id="lastUpdated" class="muted">Updated: --</span>
+            </div>
+            <div class="ribbon-actions">
+              <div class="profile-menu-wrap">
+                <button id="profileButton" class="profile-button" type="button" aria-expanded="false">
+                  <span id="profileInitials" class="profile-avatar">NW</span>
+                  <span id="userSummary" class="profile-button-text"></span>
+                </button>
+
+                <div id="profileMenu" class="profile-menu" hidden>
+                  <div class="profile-menu-card">
+                    <p class="menu-label">Signed in as</p>
+                    <h3 id="profileName"></h3>
+                    <p id="profileRole" class="profile-summary"></p>
+                    <div class="profile-menu-actions">
+                      <button id="openProfileDetails" class="menu-action" type="button">Profile Details</button>
+                      <button id="openChangePassword" class="menu-action" type="button">Change Password</button>
+                      <button id="logoutButton" class="menu-action danger" type="button">Logout</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="overview-cards" id="overviewCards"></div>
+      </section>
+
+      <section id="bin-detail" class="view-panel active">
+        <div class="section-header section-header-split">
+          <div>
+            <h2>Bin detail</h2>
+            <p>Each bin appears as a compact button with only its bin ID and location.</p>
+          </div>
+          <button id="addBinButtonInline" class="ghost-button ghost-button-solid" type="button">Add Bin</button>
+        </div>
+        <div id="binFormWrapper" class="bin-tools" hidden>
+          <form id="binForm" class="bin-form">
+            <h3>Add hardware-linked bin</h3>
+            <div class="form-grid">
+              <input name="id" type="text" placeholder="Bin ID e.g. BIN-201" required>
+              <input name="number" type="text" placeholder="Bin number e.g. DL-201" required>
+              <input name="hardware_id" type="text" placeholder="Hardware ID e.g. ESP32-201">
+              <input name="sensor_type" type="text" placeholder="Sensor type e.g. ESP32-CAM">
+              <input name="area" type="text" placeholder="Area" required>
+              <input name="location" type="text" placeholder="Location" required>
+              <input name="lat" type="number" step="any" placeholder="Latitude" required>
+              <input name="lng" type="number" step="any" placeholder="Longitude" required>
+              <input name="plastic_fill" type="number" min="0" max="100" step="0.1" placeholder="Plastic fill %">
+              <input name="biowaste_fill" type="number" min="0" max="100" step="0.1" placeholder="Biowaste fill %">
+            </div>
+            <textarea name="notes" rows="3" placeholder="Notes for this hardware bin"></textarea>
+            <div class="form-actions">
+              <button type="submit">Add Bin</button>
+              <p id="binFormMessage" class="form-message" hidden></p>
+            </div>
+          </form>
+        </div>
+        <div class="bin-detail-note">
+          <span class="chip muted">Tap a bin button</span>
+          <p>Click any bin to open the full details view.</p>
+        </div>
+        <div id="binCards" class="bin-grid"></div>
+      </section>
+
+      <section id="fill-level" class="view-panel">
+        <div class="section-header">
+          <h2>Fill level</h2>
+          <p>Monitor bin fill status with area and location details.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bin</th>
+                <th>Area</th>
+                <th>Location</th>
+                <th>Plastic</th>
+                <th>Biowaste</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="fillTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="navigation" class="view-panel">
+        <div class="section-header">
+          <h2>Navigation</h2>
+          <p>Suggested truck route to the nearest high-fill bins across Delhi.</p>
+        </div>
+        <div class="navigation-layout">
+          <div class="map-panel">
+            <div class="map-header">
+              <h3>Delhi map</h3>
+              <span id="routeCount" class="chip muted"></span>
+            </div>
+            <div id="delhiMap" class="delhi-map"></div>
+          </div>
+          <div class="route-panel">
+            <h3>Truck route</h3>
+            <div id="routeList" class="route-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="alerts" class="view-panel">
+        <div class="section-header">
+          <h2>Alerts</h2>
+          <p>Automatic alerts for bins crossing the 85% fill threshold.</p>
+        </div>
+        <div id="alertList" class="alert-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="profileModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Profile Details</h2>
+        <button class="modal-close" data-close-modal="profileModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Name:</strong> <span id="modalProfileName"></span></p>
+        <p><strong>User ID:</strong> <span id="modalProfileId"></span></p>
+        <p><strong>Role:</strong> <span id="modalProfileRole"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="passwordModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Change Password</h2>
+        <button class="modal-close" data-close-modal="passwordModal" type="button">Close</button>
+      </div>
+      <form id="changePasswordForm" class="modal-form">
+        <input id="currentPassword" name="current_password" type="password" placeholder="Current password" required>
+        <input id="newPassword" name="new_password" type="password" placeholder="New password" required>
+        <input id="confirmPassword" name="confirm_password" type="password" placeholder="Confirm new password" required>
+        <div class="form-actions">
+          <button type="submit">Update Password</button>
+          <p id="passwordMessage" class="form-message" hidden></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="binDetailModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Bin Details</h2>
+        <button class="modal-close" data-close-modal="binDetailModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Bin ID:</strong> <span id="detailBinId"></span></p>
+        <p><strong>Number:</strong> <span id="detailBinNumber"></span></p>
+        <p><strong>Area:</strong> <span id="detailBinArea"></span></p>
+        <p><strong>Location:</strong> <span id="detailBinLocation"></span></p>
+        <p><strong>Hardware:</strong> <span id="detailBinHardware"></span></p>
+        <p><strong>Sensor:</strong> <span id="detailBinSensor"></span></p>
+        <p><strong>Last updated:</strong> <span id="detailBinUpdated"></span></p>
+        <p><strong>Plastic fill:</strong> <span id="detailPlastic"></span></p>
+        <p><strong>Biowaste fill:</strong> <span id="detailBiowaste"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
