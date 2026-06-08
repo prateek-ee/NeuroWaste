@@ -468,4 +468,4 @@ The trained model files under `smart-waste-system/server/model/` are not ignored
 
 ## License
 
-No license file is currently included. Add a license before publishing if you want others to reuse or contribute to the project under clear terms.
+This project is licensed under the Apache License 2.0.
